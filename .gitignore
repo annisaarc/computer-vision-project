@@ -1,0 +1,15 @@
+# ignore dataset
+data/
+dataset/
+*.zip
+*.h5
+*.pt
+*.pth
+
+# jupyter notebook checkpoints
+.ipynb_checkpoints/
+
+# python cache
+__pycache__/
+*.pyc
+

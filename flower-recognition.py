@@ -105,8 +105,7 @@ def train_model(model, train_generator, validation_generator, model_name, epochs
 
 def evaluate_model(model, test_generator, model_name, class_names, history=None):
     print(f"\n=== EVALUASI MODEL {model_name} PADA DATA TESTING ===")
-
-    # Reset generator untuk memastikan evaluasi yang konsisten
+    
     test_generator.reset()
 
     # Evaluasi model pada data testing
@@ -142,8 +141,8 @@ def evaluate_model(model, test_generator, model_name, class_names, history=None)
     print(f"Recall (weighted): {test_recall:.4f}")
     print(f"F1-Score (weighted): {test_f1:.4f}")
 
-    # Classification Report Detail
-    print(f"\n--- CLASSIFICATION REPORT (TESTING) ---")
+    # Detail Laporan Klasifikasi
+    print(f"\n--- LAPORAN KLASIFIKASI (TESTING) ---")
     print(classification_report(y_true, y_pred, target_names=class_names))
 
     # Confusion Matrix untuk Testing
@@ -223,7 +222,7 @@ def evaluate_model(model, test_generator, model_name, class_names, history=None)
         plt.legend()
         plt.grid(True, alpha=0.3)
 
-        # Final Comparison Bar Chart
+        # Perbanding bar final
         plt.subplot(2, 3, 3)
         final_train_acc = history.history['accuracy'][-1]
         final_val_acc = history.history['val_accuracy'][-1]
@@ -241,7 +240,7 @@ def evaluate_model(model, test_generator, model_name, class_names, history=None)
             plt.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.01,
                     f'{acc:.3f}', ha='center', va='bottom')
 
-        # Learning Rate History (jika ada)
+        # Learning Rate History
         plt.subplot(2, 3, 4)
         if 'lr' in history.history:
             plt.plot(history.history['lr'])
@@ -267,7 +266,7 @@ def evaluate_model(model, test_generator, model_name, class_names, history=None)
         plt.axhline(y=0, color='black', linestyle='-', alpha=0.3)
         plt.grid(True, alpha=0.3)
 
-        # Model Performance Summary
+        # Kesimpulan performa model
         plt.subplot(2, 3, 6)
         plt.axis('off')
         summary_text = f"""
@@ -292,7 +291,6 @@ def evaluate_model(model, test_generator, model_name, class_names, history=None)
         plt.savefig(f'complete_analysis_{model_name}.png', dpi=300, bbox_inches='tight')
         plt.show()
 
-    # Return the evaluation metrics
     return {
         'model_name': model_name,
         'accuracy': test_accuracy,
@@ -321,7 +319,6 @@ train_generator, validation_generator, test_generator = create_generators(
     img_height, img_width, batch_size
 )
 
-# Untuk menyimpan hasil semua model
 all_model_results = []
 
 """1. MobileNetV2"""
@@ -676,15 +673,10 @@ def format_header(sheet, start_row, end_col):
         cell.fill = header_fill
         cell.font = bold_font
 
-# Define the missing function to get predictions and true labels
 def get_predictions_and_labels(model, generator):
-    # Reset the generator to ensure consistent order
     generator.reset()
-    # Get true labels
     true_labels = generator.classes
-    # Get predictions (probabilities)
     predictions_probs = model.predict(generator, verbose=1)
-    # Get predicted labels by finding the index of the max probability
     predicted_labels = np.argmax(predictions_probs, axis=1)
     return predicted_labels, true_labels
 
@@ -692,9 +684,8 @@ def get_predictions_and_labels(model, generator):
 # Simpan hasil ke Excel
 wb = Workbook()
 ws = wb.active
-ws.title = "MobileNetV2"  # sheet pertama default namanya MobileNetV2 sesuai model_1
+ws.title = "MobileNetV2" 
 
-# Use the actual model variables (model_1 to model_6)
 model_dict = {
     'MobileNetV2': model_1,
     'VGG16': model_2,
@@ -706,11 +697,9 @@ model_dict = {
 
 for idx, (model_name, model) in enumerate(model_dict.items()):
     print(f" Proses model: {model_name}")
-    # Use the correct test generator variable (test_generator)
     preds, labels = get_predictions_and_labels(model, test_generator)
 
-    # Classification Report
-    # Ensure class_names are available from previous cells
+    # Classification report
     report_dict = classification_report(labels, preds, target_names=class_names, output_dict=True)
     report_df = pd.DataFrame(report_dict).transpose()
 
